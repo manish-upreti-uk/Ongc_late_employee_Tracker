@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Attendance Date Selector</h2>
+    
+    <form method="POST" action="{{ url_for('get_attendance') }}">
+        <div class="form-group">
+            <label for="date">Select Date:</label>
+            <input type="date" name="date" id="date" class="form-control" required>
+        </div>
+        <button type="submit" class="btn">Get Attendance</button>
+    </form>
+
+    <div class="available-dates">
+        <h3>Available Dates in Database:</h3>
+        <ul>
+            {% for date in dates %}
+            <li>
+                <form method="POST" action="{{ url_for('get_attendance') }}" style="display: inline;">
+                    <input type="hidden" name="date" value="{{ date }}">
+                    <button type="submit" class="btn-link">{{ date.strftime('%d/%m/%Y') }}</button>
+                </form>
+            </li>
+            {% else %}
+            <li>No attendance data available</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}

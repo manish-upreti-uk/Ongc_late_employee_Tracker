@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Employee List</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>EMployee Id</th>
+                <th>Employee Name</th>
+                <th>Designation</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for employee in employees %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ employee.employee_name }}</td>
+                <td>{{ employee.designation }}</td>
+                <td>{{ employee.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">No employees found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

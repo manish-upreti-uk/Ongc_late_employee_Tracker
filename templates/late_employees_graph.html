@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Late Employees Analysis - Employee Attendance Portal</title>
+    <link rel="stylesheet" href="/static/style.css">
+   
+</head>
+<body>   
+    <div class="container">
+        <header>
+            <h1>Employee Attendance Portal</h1>
+            <nav>
+                <a href="/">Upload</a>
+                <a href="/employees">Employees</a>
+                <a href="/attendance">Attendance</a>
+                <a href="/late_employees">Late Employees</a>
+            </nav>
+        </header>
+        
+        <h2>Late Employees Analysis</h2>
+          <div class="back-link">
+            <a href="/late_employees" class="btn">Back to List</a>
+        </div>
+        
+        <div class="chart-controls">
+            <form method="GET" action="/late_employees_graph" class="limit-form">
+                <div class="form-group">
+                    <label for="limit">Number of Employees to Show:</label>
+                    <select name="limit" id="limit" class="form-control" onchange="this.form.submit()">
+                        <option value="5" {% if limit == 5 %}selected{% endif %}>Top 5</option>
+                        <option value="10" {% if limit == 10 %}selected{% endif %}>Top 10</option>
+                        <option value="15" {% if limit == 15 %}selected{% endif %}>Top 15</option>
+                        <option value="20" {% if limit == 20 %}selected{% endif %}>Top 20</option>
+                
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="chart-info">
+            <p>Showing top {{ limit if limit > 0 else 'all' }} employees with most late days (Total working days: {{ total_days }})</p>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="lateEmployeesChart"></canvas>
+        </div>
+        
+      
+    </div>
+
+    <!-- Chart.js and initialization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('lateEmployeesChart');
+            
+            try {
+                // Use actual data passed from Flask
+                const chartData = {
+                    labels: {{ labels|tojson|safe }},
+                    datasets: [{
+                        label: 'Days Late',
+                        data: {{ late_days|tojson|safe }},
+                        backgroundColor: '#3e95cd',
+                        borderColor: '#2c7bb6',
+                        borderWidth: 5
+                        
+                    }]
+                };
+                
+                const chartOptions = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y + ' late days';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Days Late'
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                precision: 0
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Employee Name'
+                            }
+                        }
+                    }
+                };
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: chartData,
+                    options: chartOptions
+                });
+                
+                console.log('Chart successfully rendered');
+            } catch (error) {
+                console.error('Error rendering chart:', error);
+                
+                // Fallback to test data if there's an error
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Test 1', 'Test 2', 'Test 3'],
+                        datasets: [{
+                            label: 'Sample Data',
+                            data: [3, 5, 2],
+                            backgroundColor: '#3e95cd'
+                            
+                            
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

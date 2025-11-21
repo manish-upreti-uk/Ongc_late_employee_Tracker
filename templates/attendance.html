@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Attendance Records</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Designation</th>
+                <th>Punching In</th>
+                <th>Date</th>
+                <th>Late By</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in attendance %}
+            <tr>
+                <td>{{ record.employee_id }}</td>
+                <td>
+                    <a href="{{ url_for('employee_late_times', employee_id=record.employee_id) }}">
+                        {{ record.employee_name }}
+                    </a>
+                </td>
+                <td>{{ record.designation }}</td>
+                <td>{{ record.punching_in }}</td>
+                <td>{{ record.date }}</td>
+                <td>{{ record.late_by }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6">No attendance records found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Late Employees Analysis</h2>
+    
+    <form method="GET" action="{{ url_for('late_employees') }}" class="date-filter">
+        <div class="form-group">
+            <label for="start_date">Start Date:</label>
+            <input type="date" id="start_date" name="start_date" 
+                   value="{{ start_date }}" 
+                   min="{{ min_date }}" max="{{ max_date }}"
+                   class="form-control">
+        </div>
+        <div class="form-group">
+            <label for="end_date">End Date:</label>
+            <input type="date" id="end_date" name="end_date" 
+                   value="{{ end_date }}"
+                   min="{{ min_date }}" max="{{ max_date }}"
+                   class="form-control">
+        </div>
+        
+        <div class="button-group">
+            <button type="submit" class="btn">Filter</button>
+            <a href="{{ url_for('late_employees') }}" class="btn">Reset</a>
+            <a href="{{ url_for('late_employees_graph') }}?limit=10" class="btn">View Graph</a>
+        </div>
+    </form>
+    
+    <div class="summary">
+        {% if start_date or end_date %}
+            <p>Showing data for 
+            {% if start_date %}from {{ start_date }}{% endif %}
+            {% if end_date %}to {{ end_date }}{% endif %}
+            </p>
+        {% endif %}
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Employee Name</th>
+                <th>Designation</th>
+                <th>Days Late</th>
+                <th>Average Late Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for employee in late_employees %}
+            <tr>
+                <td>{{ employee.employee_name }}</td>
+                <td>{{ employee.designation }}</td>
+                <td>{{ employee.late_days }}</td>
+                <td>{{ employee.avg_late_time }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">No late employees found</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

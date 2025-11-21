@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>OpenLayers GeoJSON Demo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@latest/ol.css">
+  <style>
+    #map {
+      width: 100%;
+      height: 600px;
+    }
+  </style>
+</head>
+<body>
+  <h2>OpenLayers with GeoJSON Demo</h2>
+  <div id="map"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ol@latest/ol.js"></script>
+  <script>
+    // Sample GeoJSON data (polygon around Delhi)
+    const geojsonData = {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": [[
+              [77.10, 28.60],
+              [77.30, 28.60],
+              [77.30, 28.80],
+              [77.10, 28.80],
+              [77.10, 28.60]
+            ]]
+          },
+          "properties": {
+            "name": "Delhi Region"
+          }
+        }
+      ]
+    };
+
+    // Create a vector source from GeoJSON
+    const vectorSource = new ol.source.Vector({
+      features: new ol.format.GeoJSON().readFeatures(geojsonData, {
+        featureProjection: 'EPSG:3857'
+      })
+    });
+
+    // Create a vector layer to display the features
+    const vectorLayer = new ol.layer.Vector({
+      source: vectorSource,
+      style: new ol.style.Style({
+        stroke: new ol.style.Stroke({
+          color: 'blue',
+          width: 2
+        }),
+        fill: new ol.style.Fill({
+          color: 'rgba(0, 0, 255, 0.1)'
+        })
+      })
+    });
+
+    // Base map layer (OpenStreetMap)
+    const baseLayer = new ol.layer.Tile({
+      source: new ol.source.OSM()
+    });
+
+    // Create the map
+    const map = new ol.Map({
+      target: 'map',
+      layers: [baseLayer, vectorLayer],
+      view: new ol.View({
+        center: ol.proj.fromLonLat([77.2, 28.7]),
+        zoom: 11
+      })
+    });
+  </script>
+</body>
+</html>
